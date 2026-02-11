@@ -11,7 +11,7 @@ export default function Layout({ children, title = "Ticketing System" }) {
             <Sidebar />
 
             <main className="flex-1 transition-all md:ml-64">
-                <div className="container mx-auto max-w-7xl p-6 md:p-8 lg:p-12">
+                <div className="container mx-auto max-w-7xl px-6 pb-6 pt-20 md:p-8 lg:p-12">
                     {children}
                 </div>
             </main>

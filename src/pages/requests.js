@@ -2,6 +2,7 @@ import Layout from "@/components/Layout";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from 'react-toastify';
 import {
     FiCheck,
     FiX,
@@ -28,7 +29,6 @@ export default function ApproveRequests() {
     const [requests, setRequests] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [processingId, setProcessingId] = useState(null);
-    const [message, setMessage] = useState({ type: '', text: '' });
 
     // --- Auth Check ---
     useEffect(() => {
@@ -74,7 +74,6 @@ export default function ApproveRequests() {
 
     const handleApprove = async (requestId) => {
         setProcessingId(requestId);
-        setMessage({ type: '', text: '' });
 
         try {
             const res = await fetch('/api/requests/approve', {
@@ -85,13 +84,13 @@ export default function ApproveRequests() {
             const data = await res.json();
 
             if (res.ok) {
-                setMessage({ type: 'success', text: 'Request approved successfully!' });
+                toast.success('Request approved successfully!');
                 setRequests(requests.filter(r => r._id !== requestId));
             } else {
-                setMessage({ type: 'error', text: data.message || 'Failed to approve' });
+                toast.error(data.message || 'Failed to approve');
             }
         } catch (error) {
-            setMessage({ type: 'error', text: 'Server error during approval' });
+            toast.error('Server error during approval');
         } finally {
             setProcessingId(null);
         }
@@ -106,36 +105,26 @@ export default function ApproveRequests() {
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
+                    className="flex flex-col gap-1 mb-2"
                 >
-                    <h1 className="text-3xl font-bold tracking-tight">Approve Requests</h1>
-                    <p className="text-gray-400">Review and approve pending ticket requests.</p>
+                    <h1 className="text-3xl font-bold tracking-tight text-white">Approve Requests</h1>
+                    <p className="text-gray-400">Review and approve pending ticket requests from users.</p>
                 </motion.div>
 
-                {/* Feedback Message */}
-                <AnimatePresence>
-                    {message.text && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className={`rounded-xl p-4 border ${message.type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}
-                        >
-                            <div className="flex items-center gap-2">
-                                {message.type === 'success' ? <FiCheckCircle /> : <FiAlertCircle />}
-                                {message.text}
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
                 {/* List */}
-                <div className="grid gap-4">
+                <div className="grid gap-4 pt-4">
                     {isLoading ? (
-                        <div className="text-center text-gray-400 py-10">Loading requests...</div>
+                        <div className="text-center text-gray-400 py-20 flex flex-col items-center gap-4">
+                            <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+                            <p className="font-medium">Loading requests...</p>
+                        </div>
                     ) : requests.length === 0 ? (
-                        <div className="text-center text-gray-400 py-10 bg-white/5 rounded-2xl border border-white/5">
-                            <FiCheckCircle className="mx-auto text-4xl mb-4 text-green-500/50" />
-                            <p>All caught up! No pending requests.</p>
+                        <div className="text-center text-gray-400 py-20 bg-zinc-900/30 rounded-3xl border border-white/5 backdrop-blur-md">
+                            <div className="mx-auto w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mb-4">
+                                <FiCheckCircle className="text-3xl text-green-500/50" />
+                            </div>
+                            <h3 className="text-lg font-bold text-white mb-1">Queue Empty</h3>
+                            <p className="text-sm text-gray-500">All caught up! No pending requests.</p>
                         </div>
                     ) : (
                         requests.map((req, idx) => (
@@ -144,55 +133,65 @@ export default function ApproveRequests() {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.05 }}
-                                className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80"
+                                className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-5 sm:p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80 active:scale-[0.99] shadow-lg"
                             >
-                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                                    {/* Content */}
-                                    <div className="space-y-2 flex-1">
-                                        <div className="flex items-center gap-3">
-                                            <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${getPriorityColor('Medium')} bg-opacity-20`}>
-                                                Medium
-                                            </span>
-                                            <span className="text-xs text-mono text-gray-500 uppercase">{req.department}</span>
-                                            <span className="text-xs text-gray-500 flex items-center gap-1">
-                                                <FiClock /> {new Date(req.createdAt).toLocaleDateString()}
-                                            </span>
-                                        </div>
-                                        <h3 className="text-xl font-semibold text-white group-hover:text-blue-400 transition-colors">
+                                <div className="flex flex-col gap-5">
+                                    {/* Top Row: Meta Tags */}
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className={`rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${getPriorityColor('Medium')} bg-opacity-20`}>
+                                            Medium
+                                        </span>
+                                        <span className="rounded-lg bg-zinc-800 px-2 py-0.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">{req.department}</span>
+                                        <span className="ml-auto text-[10px] text-gray-500 flex items-center gap-1.5 font-medium whitespace-nowrap">
+                                            <FiClock className="text-gray-600" /> {new Date(req.createdAt).toLocaleDateString()}
+                                        </span>
+                                    </div>
+
+                                    {/* Middle Section: Subject & Description */}
+                                    <div className="space-y-2">
+                                        <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-blue-400 transition-colors leading-snug">
                                             {req.subject}
                                         </h3>
-                                        <p className="text-gray-400 text-sm line-clamp-2 md:line-clamp-none">
+                                        <p className="text-gray-400 text-sm leading-relaxed line-clamp-3 sm:line-clamp-none">
                                             {req.description}
                                         </p>
-                                        <div className="flex items-center gap-2 text-xs text-gray-500 pt-2">
-                                            <FiUser /> Requested by: <span className="text-gray-300">{req.requestedBy?.username || 'Unknown'}</span>
+                                    </div>
+
+                                    {/* Bottom Row: Requester & Actions */}
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/5">
+                                        <div className="flex items-center gap-2.5">
+                                            <div className="h-8 w-8 rounded-full bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-gray-400 border border-white/5">
+                                                {req.requestedBy?.username?.charAt(0).toUpperCase() || '?'}
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <span className="text-[10px] text-gray-500 uppercase tracking-tighter">Requested by</span>
+                                                <span className="text-xs text-gray-300 font-semibold">{req.requestedBy?.username || 'Unknown'}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-3 w-full sm:w-auto">
+                                            <button
+                                                onClick={() => handleApprove(req._id)}
+                                                disabled={processingId === req._id}
+                                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-green-500/10 px-6 py-2.5 text-sm font-bold text-green-400 transition-all hover:bg-green-500/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-inner"
+                                            >
+                                                {processingId === req._id ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="h-3 w-3 animate-spin rounded-full border border-green-400 border-t-transparent" />
+                                                        <span>Approving</span>
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <FiCheck /> Approve Request
+                                                    </>
+                                                )}
+                                            </button>
                                         </div>
                                     </div>
-
-                                    {/* Actions */}
-                                    <div className="flex items-center gap-3 shrink-0">
-                                        <button
-                                            onClick={() => handleApprove(req._id)}
-                                            disabled={processingId === req._id}
-                                            className="flex items-center gap-2 rounded-xl bg-green-500/10 px-4 py-2 text-sm font-medium text-green-400 transition-colors hover:bg-green-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            {processingId === req._id ? (
-                                                <span className="animate-pulse">Approving...</span>
-                                            ) : (
-                                                <>
-                                                    <FiCheck /> Approve
-                                                </>
-                                            )}
-                                        </button>
-
-                                        {/* Future: Reject Button */}
-                                        {/* 
-                                        <button className="flex items-center gap-2 rounded-xl bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/20">
-                                            <FiX /> Reject
-                                        </button> 
-                                        */}
-                                    </div>
                                 </div>
+
+                                {/* Subtle side accent for unread feel */}
+                                <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-500/20" />
                             </motion.div>
                         ))
                     )}

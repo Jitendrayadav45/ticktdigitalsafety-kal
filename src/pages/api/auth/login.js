@@ -16,7 +16,15 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'Missing credentials' });
     }
 
-    await dbConnect();
+    try {
+        await dbConnect();
+    } catch (dbError) {
+        console.error("Database Connection Failed:", dbError);
+        return res.status(500).json({
+            message: 'Database connection failed',
+            error: process.env.NODE_ENV === 'development' ? dbError.message : undefined
+        });
+    }
 
     try {
         // 1. Find user (select password explicitly)
@@ -38,7 +46,7 @@ export default async function handler(req, res) {
             await user.save();
         } catch (saveError) {
             console.error("User Save Error:", saveError);
-            // Don't block login if just updating stats fails, but good to know
+            // Don't block login if just updating stats fails
         }
 
         // 3. Generate JWT
@@ -69,7 +77,10 @@ export default async function handler(req, res) {
             },
         });
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: 'Server error' });
+        console.error("Auth Logic Error:", error);
+        return res.status(500).json({
+            message: 'Internal server error',
+            error: process.env.NODE_ENV === 'development' ? error.message : undefined
+        });
     }
 }

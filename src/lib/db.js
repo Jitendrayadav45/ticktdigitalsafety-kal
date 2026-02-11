@@ -2,11 +2,7 @@ import mongoose from 'mongoose';
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!MONGODB_URI) {
-    throw new Error(
-        'Please define the MONGODB_URI environment variable inside .env.local'
-    );
-}
+// MONGODB_URI check moved inside dbConnect to prevent crash at import time
 
 /**
  * Global is used here to maintain a cached connection across hot reloads
@@ -20,6 +16,11 @@ if (!cached) {
 }
 
 async function dbConnect() {
+    if (!MONGODB_URI) {
+        console.error("CRITICAL: MONGODB_URI is not defined.");
+        throw new Error('Please define the MONGODB_URI environment variable');
+    }
+
     if (cached.conn) {
         return cached.conn;
     }
@@ -29,8 +30,13 @@ async function dbConnect() {
             bufferCommands: false,
         };
 
+        console.log("Connecting to MongoDB...");
         cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
+            console.log("MongoDB Connected Successfully");
             return mongoose;
+        }).catch(err => {
+            console.error("MongoDB Connection Error:", err);
+            throw err;
         });
     }
 

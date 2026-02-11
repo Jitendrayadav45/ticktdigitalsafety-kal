@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import Head from "next/head";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiUser, FiLock, FiArrowRight, FiAlertCircle } from "react-icons/fi";
+import { toast } from 'react-toastify';
 
 // --- API Login Logic ---
 
@@ -72,14 +73,17 @@ export default function LoginPage() {
         };
 
         localStorage.setItem("ticketing_session", JSON.stringify(sessionData));
+        toast.success(`Welcome back, ${data.user.username}!`);
         router.push("/dashboard");
       } else {
         // Login Failed
         setError(data.message || "Invalid credentials");
+        toast.error(data.message || "Invalid credentials");
         setIsLoading(false);
       }
     } catch (err) {
       setError("Network or Server Error");
+      toast.error("Network or Server Error");
       setIsLoading(false);
     }
   };

@@ -2,6 +2,7 @@ import Layout from "@/components/Layout";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from 'react-toastify';
 import {
     FiSend,
     FiX,
@@ -87,6 +88,7 @@ export default function NewTicket() {
             const data = await res.json();
 
             if (res.ok) {
+                toast.success("Ticket submitted successfully!");
                 router.push("/dashboard");
             } else {
                 if (res.status === 401) {
@@ -95,10 +97,12 @@ export default function NewTicket() {
                     return;
                 }
                 setErrors({ ...errors, form: data.message || "Failed to create ticket" });
+                toast.error(data.message || "Failed to create ticket");
             }
         } catch (err) {
             console.error(err);
             setErrors({ ...errors, form: "Network error occurred" });
+            toast.error("Network error occurred");
         } finally {
             setIsSubmitting(false);
         }
@@ -121,127 +125,146 @@ export default function NewTicket() {
                     </div>
 
                     {/* Form Card */}
-                    <div className="rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md sm:p-8">
-                        <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="rounded-3xl border border-white/5 bg-zinc-900/40 p-6 backdrop-blur-xl sm:p-10 shadow-2xl relative overflow-hidden">
+                        {/* Subtle Background Glow */}
+                        <div className="absolute -top-24 -right-24 h-48 w-48 bg-blue-500/10 blur-[100px] pointer-events-none" />
+
+                        <form onSubmit={handleSubmit} className="relative space-y-8">
 
                             {/* Subject */}
-                            <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-sm font-medium text-gray-300">
-                                    <FiFileText className="text-blue-500" /> Subject
+                            <div className="space-y-3">
+                                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+                                    <FiFileText className="text-blue-500/50" /> Subject
                                 </label>
                                 <input
                                     type="text"
                                     name="subject"
                                     value={formData.subject}
                                     onChange={handleChange}
-                                    placeholder="Brief summary of the issue"
-                                    className={`w-full rounded-xl border bg-black/20 px-4 py-3 text-white placeholder-gray-500 outline-none transition-all focus:bg-black/40 ${errors.subject ? "border-red-500/50 focus:border-red-500" : "border-white/10 focus:border-blue-500"
+                                    placeholder="What's the issue?"
+                                    className={`w-full rounded-2xl border bg-black/40 px-5 py-3.5 text-white placeholder-gray-600 outline-none transition-all focus:bg-black/60 shadow-inner ${errors.subject ? "border-red-500/30 focus:border-red-500/50" : "border-white/5 focus:border-blue-500/30"
                                         }`}
                                 />
                                 {errors.subject && (
-                                    <p className="text-xs text-red-500">{errors.subject}</p>
+                                    <p className="text-[10px] font-bold text-red-400 uppercase tracking-tight ml-1">{errors.subject}</p>
                                 )}
                             </div>
 
                             <div className="grid gap-6 sm:grid-cols-2">
                                 {/* Type */}
-                                <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-sm font-medium text-gray-300">
-                                        <FiType className="text-purple-500" /> Type
+                                <div className="space-y-3">
+                                    <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+                                        <FiType className="text-purple-500/50" /> Type
                                     </label>
-                                    <div className="relative">
+                                    <div className="relative group">
                                         <select
                                             name="type"
                                             value={formData.type}
                                             onChange={handleChange}
-                                            className="w-full appearance-none rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition-all focus:border-blue-500 focus:bg-black/40"
+                                            className="w-full appearance-none rounded-2xl border border-white/5 bg-black/40 px-5 py-3.5 text-white outline-none transition-all group-hover:border-white/10 focus:border-blue-500/30 focus:bg-black/60 shadow-inner"
                                         >
-                                            {TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                                            {TICKET_TYPES.map(t => <option key={t} value={t} className="bg-zinc-900">{t}</option>)}
                                         </select>
+                                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600">
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* Priority */}
-                                <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-sm font-medium text-gray-300">
-                                        <FiFlag className="text-orange-500" /> Priority
+                                <div className="space-y-3">
+                                    <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+                                        <FiFlag className="text-orange-500/50" /> Priority
                                     </label>
-                                    <div className="relative">
+                                    <div className="relative group">
                                         <select
                                             name="priority"
                                             value={formData.priority}
                                             onChange={handleChange}
-                                            className="w-full appearance-none rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition-all focus:border-blue-500 focus:bg-black/40"
+                                            className="w-full appearance-none rounded-2xl border border-white/5 bg-black/40 px-5 py-3.5 text-white outline-none transition-all group-hover:border-white/10 focus:border-blue-500/30 focus:bg-black/60 shadow-inner"
                                         >
-                                            {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
+                                            {PRIORITIES.map(p => <option key={p} value={p} className="bg-zinc-900">{p}</option>)}
                                         </select>
+                                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600">
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Department */}
-                            <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-sm font-medium text-gray-300">
-                                    <FiLayers className="text-green-500" /> Department
+                            <div className="space-y-3">
+                                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+                                    <FiLayers className="text-green-500/50" /> Department
                                 </label>
-                                <div className="relative">
+                                <div className="relative group">
                                     <select
                                         name="department"
                                         value={formData.department}
                                         onChange={handleChange}
-                                        className="w-full appearance-none rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition-all focus:border-blue-500 focus:bg-black/40"
+                                        className="w-full appearance-none rounded-2xl border border-white/5 bg-black/40 px-5 py-3.5 text-white outline-none transition-all group-hover:border-white/10 focus:border-blue-500/30 focus:bg-black/60 shadow-inner"
                                     >
-                                        {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+                                        {DEPARTMENTS.map(d => <option key={d} value={d} className="bg-zinc-900">{d}</option>)}
                                     </select>
+                                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                                    </div>
                                 </div>
                             </div>
 
                             {/* Description */}
-                            <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-sm font-medium text-gray-300">
-                                    <FiAlignLeft className="text-gray-400" /> Description
+                            <div className="space-y-3">
+                                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+                                    <FiAlignLeft className="text-gray-500/50" /> Description
                                 </label>
                                 <textarea
                                     name="description"
                                     value={formData.description}
                                     onChange={handleChange}
                                     rows={5}
-                                    placeholder="Detailed explanation..."
-                                    className={`w-full resize-none rounded-xl border bg-black/20 px-4 py-3 text-white placeholder-gray-500 outline-none transition-all focus:bg-black/40 ${errors.description ? "border-red-500/50 focus:border-red-500" : "border-white/10 focus:border-blue-500"
+                                    placeholder="Tell us more about the issue..."
+                                    className={`w-full resize-none rounded-2xl border bg-black/40 px-5 py-4 text-white placeholder-gray-600 outline-none transition-all focus:bg-black/60 shadow-inner ${errors.description ? "border-red-500/30 focus:border-red-500/50" : "border-white/5 focus:border-blue-500/30"
                                         }`}
                                 />
                                 {errors.description && (
-                                    <p className="text-xs text-red-500">{errors.description}</p>
+                                    <p className="text-[10px] font-bold text-red-400 uppercase tracking-tight ml-1">{errors.description}</p>
                                 )}
                             </div>
 
                             {/* Form Level Error */}
                             {errors.form && (
-                                <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-center text-sm text-red-400">
-                                    <FiAlertCircle className="inline-block mr-2 text-lg" />
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="rounded-2xl border border-red-500/20 bg-red-500/5 p-4 text-center text-xs font-bold uppercase tracking-wide text-red-400"
+                                >
+                                    <FiAlertCircle className="inline-block mr-2 text-sm" />
                                     {errors.form}
-                                </div>
+                                </motion.div>
                             )}
 
                             {/* Actions */}
-                            <div className="flex items-center justify-end gap-3 pt-4">
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/5">
                                 <button
                                     type="button"
                                     onClick={() => router.back()}
-                                    className="rounded-xl px-5 py-2.5 text-sm font-medium text-gray-400 transition-colors hover:bg-white/5 hover:text-white"
+                                    className="w-full sm:w-auto order-2 sm:order-1 rounded-2xl px-8 py-3.5 text-sm font-bold text-gray-500 transition-all hover:bg-white/5 hover:text-white active:scale-95"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="w-full sm:w-auto order-1 sm:order-2 flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-10 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-500/20 transition-all hover:shadow-blue-500/40 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed group"
                                 >
                                     {isSubmitting ? (
-                                        "Submitting..."
+                                        <div className="flex items-center gap-3">
+                                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                            <span>Submitting</span>
+                                        </div>
                                     ) : (
                                         <>
-                                            Submit Ticket <FiSend />
+                                            Submit Ticket <FiSend className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                                         </>
                                     )}
                                 </button>

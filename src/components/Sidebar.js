@@ -9,8 +9,9 @@ import {
     FiX,
     FiCheckCircle,
 } from "react-icons/fi";
-import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from 'react-toastify';
 
 const NAV_ITEMS = [
     { name: "Dashboard", href: "/dashboard", icon: FiGrid },
@@ -43,6 +44,7 @@ export default function Sidebar() {
 
     const handleLogout = () => {
         localStorage.removeItem("ticketing_session");
+        toast.info("Logged out successfully");
         router.push("/");
     };
 
@@ -79,7 +81,7 @@ export default function Sidebar() {
 
             {/* Sidebar Container */}
             <AnimatePresence>
-                {(isMobileMenuOpen || typeof window !== "undefined" && window.innerWidth >= 768) && (
+                {(isMobileMenuOpen || (typeof window !== "undefined" && window.innerWidth >= 768)) && (
                     <motion.aside
                         initial={{ x: -300, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
@@ -91,13 +93,22 @@ export default function Sidebar() {
                         <div className="flex h-full flex-col justify-between p-6">
                             {/* Logo / Header */}
                             <div>
-                                <div className="mb-8 flex items-center gap-2 px-2">
-                                    <div className="h-8 w-8 rounded-lg bg-blue-500/20 p-2">
-                                        <div className="h-full w-full rounded-full bg-blue-500" />
+                                <div className="flex items-center justify-between mb-6 px-1">
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-8 w-8 rounded-lg bg-blue-500/20 p-2 shrink-0">
+                                            <div className="h-full w-full rounded-full bg-blue-500" />
+                                        </div>
+                                        <span className="text-lg font-bold tracking-tight text-white">
+                                            TicketMaster
+                                        </span>
                                     </div>
-                                    <span className="text-lg font-bold tracking-tight text-white">
-                                        TicketMaster
-                                    </span>
+                                    {/* Mobile Close Button inside drawer */}
+                                    <button
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="md:hidden p-2 text-gray-400 hover:text-white"
+                                    >
+                                        <FiX size={20} />
+                                    </button>
                                 </div>
 
                                 {/* Navigation */}

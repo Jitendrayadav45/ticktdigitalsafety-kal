@@ -265,19 +265,19 @@ export default function Dashboard() {
                 </motion.div>
 
                 {/* 2. KPI Cards */}
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80"
+                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-4 sm:p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80 shadow-lg"
                     >
-                        <div className="flex items-start justify-between">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div>
-                                <p className="text-sm font-medium text-gray-400">Total Tickets</p>
-                                <h3 className="mt-2 text-3xl font-bold text-white">{stats.total}</h3>
+                                <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Total Tickets</p>
+                                <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.total}</h3>
                             </div>
-                            <div className="rounded-xl p-3 bg-blue-500 bg-opacity-10">
-                                <FiFileText className="h-6 w-6 text-white" />
+                            <div className="rounded-xl p-2 sm:p-3 bg-blue-500 bg-opacity-10 self-start">
+                                <FiFileText className="h-5 w-5 sm:h-6 sm:w-6 text-blue-400" />
                             </div>
                         </div>
                     </motion.div>
@@ -286,15 +286,15 @@ export default function Dashboard() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80"
+                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-4 sm:p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80 shadow-lg"
                     >
-                        <div className="flex items-start justify-between">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div>
-                                <p className="text-sm font-medium text-gray-400">Pending</p>
-                                <h3 className="mt-2 text-3xl font-bold text-white">{stats.pending}</h3>
+                                <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Pending</p>
+                                <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.pending}</h3>
                             </div>
-                            <div className="rounded-xl p-3 bg-yellow-500 bg-opacity-10">
-                                <FiClock className="h-6 w-6 text-white" />
+                            <div className="rounded-xl p-2 sm:p-3 bg-yellow-500 bg-opacity-10 self-start">
+                                <FiClock className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-400" />
                             </div>
                         </div>
                     </motion.div>
@@ -303,15 +303,15 @@ export default function Dashboard() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80"
+                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-4 sm:p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80 shadow-lg"
                     >
-                        <div className="flex items-start justify-between">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div>
-                                <p className="text-sm font-medium text-gray-400">Completed</p>
-                                <h3 className="mt-2 text-3xl font-bold text-white">{stats.completed}</h3>
+                                <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Completed</p>
+                                <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.completed}</h3>
                             </div>
-                            <div className="rounded-xl p-3 bg-green-500 bg-opacity-10">
-                                <FiCheckCircle className="h-6 w-6 text-white" />
+                            <div className="rounded-xl p-2 sm:p-3 bg-green-500 bg-opacity-10 self-start">
+                                <FiCheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
                             </div>
                         </div>
                     </motion.div>
@@ -320,38 +320,39 @@ export default function Dashboard() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
-                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80"
+                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-4 sm:p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80 shadow-lg"
                     >
-                        <div className="flex items-start justify-between">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div>
-                                <p className="text-sm font-medium text-gray-400">Avg Resolution</p>
-                                <h3 className="mt-2 text-3xl font-bold text-white">{stats.avgResolutionTime}h</h3>
+                                <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Resolution</p>
+                                <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.avgResolutionTime}h</h3>
                             </div>
-                            <div className="rounded-xl p-3 bg-purple-500 bg-opacity-10">
-                                <FiActivity className="h-6 w-6 text-white" />
+                            <div className="rounded-xl p-2 sm:p-3 bg-purple-500 bg-opacity-10 self-start">
+                                <FiActivity className="h-5 w-5 sm:h-6 sm:w-6 text-purple-400" />
                             </div>
                         </div>
                     </motion.div>
                 </div>
 
                 {/* 2.5. SLA Breach Rate (New Row) */}
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 }}
-                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80"
+                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-4 sm:p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80 shadow-lg"
                     >
-                        <div className="flex items-start justify-between">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div>
-                                <p className="text-sm font-medium text-gray-400">SLA Breach Rate</p>
-                                <h3 className="mt-2 text-3xl font-bold text-white">{stats.breachRate}%</h3>
+                                <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">SLA Breach</p>
+                                <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.breachRate}%</h3>
                             </div>
-                            <div className="rounded-xl p-3 bg-red-500 bg-opacity-10">
-                                <FiAlertTriangle className="h-6 w-6 text-white" />
+                            <div className="rounded-xl p-2 sm:p-3 bg-red-500 bg-opacity-10 self-start">
+                                <FiAlertTriangle className="h-5 w-5 sm:h-6 sm:w-6 text-red-400" />
                             </div>
                         </div>
-                        <div className="mt-2 text-sm text-gray-400">
+                        <div className="mt-3 text-[10px] sm:text-xs text-gray-500 flex items-center gap-1.5 font-medium">
+                            <span className="h-1.5 w-1.5 rounded-full bg-red-500/50"></span>
                             {stats.breaches} total breaches
                         </div>
                     </motion.div>
@@ -360,34 +361,34 @@ export default function Dashboard() {
                 {/* 3. Charts & Activity Grid */}
                 <div className="grid gap-6 lg:grid-cols-3">
 
-                    {/* Ticket Volume Chart */}
+                    {/* Ticket Volume Chart - Hidden on very small screens to save space if needed, or kept responsive */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.2 }}
-                        className="rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md lg:col-span-2"
+                        className="rounded-2xl border border-white/5 bg-zinc-900/50 p-5 sm:p-6 backdrop-blur-md lg:col-span-2 shadow-xl"
                     >
                         <div className="mb-6 flex items-center justify-between">
-                            <h3 className="text-lg font-semibold">Broad Ticket Volume</h3>
+                            <h3 className="text-base sm:text-lg font-semibold text-white">Ticket Volume</h3>
                             <div className="flex gap-2">
                                 <span className="h-3 w-3 rounded-full bg-blue-500"></span>
-                                <span className="text-xs text-gray-400">Tickets</span>
+                                <span className="text-[10px] sm:text-xs text-gray-400">Tickets</span>
                             </div>
                         </div>
                         <div className="h-64 w-full">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={chartData}>
-                                    <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+                                    <CartesianGrid strokeDasharray="3 3" opacity={0.1} vertical={false} />
                                     <XAxis
                                         dataKey="name"
                                         stroke="#525252"
-                                        tick={{ fill: "#a3a3a3" }}
+                                        tick={{ fill: "#a3a3a3", fontSize: 10 }}
                                         axisLine={false}
                                         tickLine={false}
                                     />
                                     <YAxis
                                         stroke="#525252"
-                                        tick={{ fill: "#a3a3a3" }}
+                                        tick={{ fill: "#a3a3a3", fontSize: 10 }}
                                         axisLine={false}
                                         tickLine={false}
                                     />
@@ -395,12 +396,13 @@ export default function Dashboard() {
                                         contentStyle={{
                                             backgroundColor: "#18181b",
                                             border: "1px solid #27272a",
-                                            borderRadius: "8px",
+                                            borderRadius: "12px",
+                                            fontSize: "12px"
                                         }}
                                         itemStyle={{ color: "#fff" }}
                                         cursor={{ fill: "transparent" }}
                                     />
-                                    <Bar dataKey="tickets" radius={[4, 4, 0, 0]}>
+                                    <Bar dataKey="tickets" radius={[6, 6, 0, 0]}>
                                         {chartData.map((entry, index) => (
                                             <Cell key={`cell-${index}`} fill={index % 2 === 0 ? "#3b82f6" : "#60a5fa"} />
                                         ))}
@@ -415,27 +417,34 @@ export default function Dashboard() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.3 }}
-                        className="flex flex-col rounded-2xl border border-white/5 bg-zinc-900/50 p-6 backdrop-blur-md"
+                        className="flex flex-col rounded-2xl border border-white/5 bg-zinc-900/50 p-5 sm:p-6 backdrop-blur-md shadow-xl max-h-[400px] lg:max-h-none"
                     >
-                        <h3 className="mb-6 text-lg font-semibold">Active Team</h3>
-                        <div className="grid flex-1 grid-cols-2 gap-4 overflow-y-auto pr-2">
+                        <div className="mb-6 flex items-center justify-between">
+                            <h3 className="text-base sm:text-lg font-semibold text-white">Active Team</h3>
+                            <span className="rounded-full bg-blue-500/10 px-2.5 py-1 text-[10px] font-bold text-blue-400 border border-blue-500/20 uppercase">
+                                Live
+                            </span>
+                        </div>
+                        <div className="flex-1 space-y-3 overflow-y-auto pr-2 custom-scrollbar">
                             {activeTeam.map((member, idx) => (
                                 <div
                                     key={idx}
-                                    className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 p-3"
+                                    className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 p-3 transition-all hover:bg-white/10 hover:translate-x-1"
                                 >
-                                    <div className="relative">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-800 font-bold text-gray-400">
-                                            {member.name.charAt(0)}
+                                    <div className="relative shrink-0">
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-800 font-bold text-gray-400 border border-white/5 shadow-inner">
+                                            {member.name.charAt(0).toUpperCase()}
                                         </div>
                                         <span
-                                            className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-zinc-900 ${member.online ? "bg-green-500" : "bg-gray-600"
+                                            className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-zinc-900 ${member.online ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]" : "bg-zinc-600"
                                                 }`}
                                         />
                                     </div>
-                                    <div>
-                                        <p className="text-sm font-medium text-white">{member.name}</p>
-                                        <p className="text-xs text-gray-500">{member.role}</p>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-semibold text-white" title={member.name}>
+                                            {member.name}
+                                        </p>
+                                        <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold">{member.role}</p>
                                     </div>
                                 </div>
                             ))}
@@ -443,45 +452,86 @@ export default function Dashboard() {
                     </motion.div>
                 </div>
 
-                {/* 4. Recent Activity */}
+                {/* 4. Recent Activity - Combined Table & Card List */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 backdrop-blur-md"
+                    className="overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 backdrop-blur-md shadow-2xl"
                 >
-                    <div className="border-b border-white/5 p-6">
-                        <h3 className="text-lg font-semibold">Recent Activity</h3>
+                    <div className="flex items-center justify-between border-b border-white/5 p-5 sm:p-6">
+                        <h3 className="text-base sm:text-lg font-semibold text-white">Recent Activity</h3>
+                        <button className="text-[10px] font-bold uppercase tracking-wider text-blue-400 hover:text-blue-300 transition-colors">
+                            View All
+                        </button>
                     </div>
-                    <div className="overflow-x-auto">
+
+                    {/* Desktop View: Table */}
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left text-sm text-gray-400">
                             <thead className="bg-white/5 text-xs uppercase text-gray-500">
                                 <tr>
-                                    <th className="px-6 py-4 font-medium">Ticket ID</th>
-                                    <th className="px-6 py-4 font-medium">Subject</th>
-                                    <th className="px-6 py-4 font-medium">Department</th>
-                                    <th className="px-6 py-4 font-medium">Status</th>
-                                    <th className="px-6 py-4 font-medium">Time</th>
+                                    <th className="px-6 py-4 font-semibold">Ticket ID</th>
+                                    <th className="px-6 py-4 font-semibold">Subject</th>
+                                    <th className="px-6 py-4 font-semibold">Department</th>
+                                    <th className="px-6 py-4 font-semibold">Status</th>
+                                    <th className="px-6 py-4 font-semibold">Time</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5">
                                 {recentTickets.map((item) => (
-                                    <tr key={item._id} className="transition-colors hover:bg-white/5">
-                                        <td className="px-6 py-4 font-medium text-white">{item._id}</td>
-                                        <td className="px-6 py-4">{item.subject}</td>
-                                        <td className="px-6 py-4">{item.department}</td>
+                                    <tr key={item._id} className="transition-all hover:bg-white/5 group">
+                                        <td className="px-6 py-4 font-mono text-xs text-white group-hover:text-blue-400 transition-colors">{item._id.slice(-6)}</td>
+                                        <td className="px-6 py-4 truncate max-w-[200px] text-gray-300 group-hover:text-white transition-colors font-medium" title={item.subject}>{item.subject}</td>
+                                        <td className="px-6 py-4">
+                                            <span className="rounded-lg bg-zinc-800 px-2 py-1 text-[10px] font-bold text-gray-400">
+                                                {item.department}
+                                            </span>
+                                        </td>
                                         <td className="px-6 py-4">
                                             <span
-                                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${getStatusColor(item.status)}`}
+                                                className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] sm:text-xs font-medium ${getStatusColor(item.status)}`}
                                             >
                                                 {item.status}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 text-gray-500">{new Date(item.createdAt).toLocaleDateString()}</td>
+                                        <td className="px-6 py-4 text-gray-500 whitespace-nowrap">{new Date(item.createdAt).toLocaleDateString()}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+
+                    {/* Mobile View: Card List */}
+                    <div className="block md:hidden divide-y divide-white/5">
+                        {recentTickets.map((item) => (
+                            <div key={item._id} className="p-5 flex flex-col gap-4 active:bg-white/5 transition-colors">
+                                <div className="flex items-start justify-between">
+                                    <div className="flex flex-col gap-1">
+                                        <span className="font-mono text-[10px] text-gray-500 uppercase tracking-tighter">#{item._id.slice(-6)}</span>
+                                        <h4 className="text-sm font-bold text-white leading-tight line-clamp-2">{item.subject}</h4>
+                                    </div>
+                                    <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${getStatusColor(item.status)}`}>
+                                        {item.status}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center justify-between mt-1">
+                                    <div className="flex items-center gap-3">
+                                        <span className="rounded-lg bg-zinc-800 px-2 py-1 text-[10px] font-bold text-gray-400 uppercase">
+                                            {item.department}
+                                        </span>
+                                        <span className="text-[10px] text-gray-500 flex items-center gap-1 font-medium">
+                                            <FiClock className="h-3 w-3" />
+                                            {new Date(item.createdAt).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                    <button className="text-[10px] font-black uppercase text-blue-500 flex items-center gap-1">
+                                        Details <FiArrowUp className="rotate-45" />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </motion.div>
 
