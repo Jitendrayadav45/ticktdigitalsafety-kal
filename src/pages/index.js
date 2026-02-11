@@ -77,8 +77,9 @@ export default function LoginPage() {
         router.push("/dashboard");
       } else {
         // Login Failed
-        setError(data.message || "Invalid credentials");
-        toast.error(data.message || "Invalid credentials");
+        const errorMsg = data.error ? `${data.message}: ${data.error}` : (data.message || "Invalid credentials");
+        setError(errorMsg);
+        toast.error(errorMsg);
         setIsLoading(false);
       }
     } catch (err) {
