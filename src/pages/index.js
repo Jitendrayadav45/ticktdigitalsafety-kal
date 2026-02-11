@@ -1,78 +1,208 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
+import Head from "next/head";
+import { motion, AnimatePresence } from "framer-motion";
+import { FiUser, FiLock, FiArrowRight, FiAlertCircle } from "react-icons/fi";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// --- API Login Logic ---
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export default function LoginPage() {
+  const router = useRouter();
 
-export default function Home() {
+  const [formData, setFormData] = useState({ username: "", password: "" });
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+  // --- Session Check on Mount ---
+  useEffect(() => {
+    const checkSession = () => {
+      try {
+        const storedSession = localStorage.getItem("ticketing_session");
+        if (storedSession) {
+          const session = JSON.parse(storedSession);
+          const now = new Date().getTime();
+          const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+
+          if (now - session.loginTime < thirtyDays) {
+            // Session valid -> redirect to dashboard
+            router.replace("/dashboard");
+            return;
+          } else {
+            // Session expired -> clear it
+            localStorage.removeItem("ticketing_session");
+          }
+        }
+      } catch (e) {
+        // Corrupt data or error -> clear it
+        localStorage.removeItem("ticketing_session");
+      }
+      setIsCheckingSession(false);
+    };
+
+    checkSession();
+  }, [router]);
+
+  // --- Input Handler ---
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (error) setError(""); // Clear error on typing
+  };
+
+  // --- Login Handler ---
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        // Login Success
+        const sessionData = {
+          user: data.user,
+          loginTime: new Date().getTime(),
+        };
+
+        localStorage.setItem("ticketing_session", JSON.stringify(sessionData));
+        router.push("/dashboard");
+      } else {
+        // Login Failed
+        setError(data.message || "Invalid credentials");
+        setIsLoading(false);
+      }
+    } catch (err) {
+      setError("Network or Server Error");
+      setIsLoading(false);
+    }
+  };
+
+  // Don't render login form until we know user isn't already logged in
+  if (isCheckingSession) {
+    return null; // Or a simple spinner
+  }
+
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-[#0a0a0a] px-4 selection:bg-blue-500/30">
+      <Head>
+        <title>Login | Ticketing System</title>
+      </Head>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="w-full max-w-md"
+      >
+        <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white/80 p-8 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/80 dark:shadow-2xl">
+
+          {/* Header */}
+          <div className="mb-8 text-center">
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+              Welcome back
+            </h1>
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              Sign in to access the ticketing system
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleLogin} className="space-y-5">
+
+            {/* Username Input */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="username"
+                className="block text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+              >
+                Username
+              </label>
+              <div className="relative group">
+                <FiUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-blue-500" />
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  required
+                  value={formData.username}
+                  onChange={handleChange}
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-10 py-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-white/10 dark:bg-zinc-800/50 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-blue-500 dark:focus:bg-zinc-800 dark:focus:ring-blue-500/20"
+                  placeholder="Enter your username"
+                  autoComplete="username"
+                />
+              </div>
+            </div>
+
+            {/* Password Input */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="password"
+                className="block text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+              >
+                Password
+              </label>
+              <div className="relative group">
+                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-blue-500" />
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-10 py-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-white/10 dark:bg-zinc-800/50 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-blue-500 dark:focus:bg-zinc-800 dark:focus:ring-blue-500/20"
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                />
+              </div>
+            </div>
+
+            {/* Error Message */}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                  animate={{ opacity: 1, height: "auto", marginTop: 8 }}
+                  exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                  className="flex items-center gap-2 overflow-hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400"
+                >
+                  <FiAlertCircle className="shrink-0" />
+                  <p>{error}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-gray-800 focus:ring-4 focus:ring-gray-900/20 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-white dark:text-black dark:hover:bg-gray-100 dark:focus:ring-white/20"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {isLoading ? (
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <>
+                  Sign in
+                  <FiArrowRight className="transition-transform group-hover:translate-x-1" />
+                </>
+              )}
+            </button>
+          </form>
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        {/* Footer Text */}
+        <p className="mt-8 text-center text-xs text-gray-400 dark:text-gray-600">
+          Internal System • Frontend Only Prototype
+        </p>
+      </motion.div>
     </div>
   );
 }
