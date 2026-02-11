@@ -21,6 +21,10 @@ async function dbConnect() {
         throw new Error('Please define the MONGODB_URI environment variable');
     }
 
+    // Masked URI for safe production logging
+    const maskedUri = MONGODB_URI.replace(/:([^@]+)@/, ':****@');
+    console.log(`Attempting connection with URI: ${maskedUri.substring(0, 30)}...`);
+
     if (cached.conn) {
         return cached.conn;
     }
