@@ -17,7 +17,8 @@ import {
     FiX,
     FiHash,
     FiCalendar,
-    FiUser
+    FiUser,
+    FiLoader
 } from "react-icons/fi";
 import {
     BarChart,
@@ -66,6 +67,7 @@ export default function Dashboard() {
         total: 0,
         pending: 0,
         completed: 0,
+        inProgress: 0,
         breaches: 0,
         avgResolutionTime: 0,
         breachRate: 0
@@ -119,6 +121,7 @@ export default function Dashboard() {
         const total = tickets.length;
         // Count both 'new' tickets and 'Pending Approval' requests as pending
         const pending = tickets.filter(t => t.status === 'new' || t.status === 'Pending Approval').length;
+        const inProgress = tickets.filter(t => t.status === 'in_progress').length;
         const completed = tickets.filter(t => t.status === 'done').length;
 
         // SLA Breaches & Rate
@@ -150,6 +153,7 @@ export default function Dashboard() {
         setStats({
             total,
             pending,
+            inProgress,
             completed,
             breaches,
             avgResolutionTime,
@@ -171,12 +175,14 @@ export default function Dashboard() {
         setRecentTickets(tickets.slice(0, 5));
 
         // --- Active Team ---
-        const fiveMinsAgo = new Date(now.getTime() - 5 * 60 * 1000);
+        const twoMinsAgo = new Date(now.getTime() - 2 * 60 * 1000);
         const formattedUsers = users.map(u => ({
             name: u.username,
             role: u.role,
-            online: u.lastActiveAt ? new Date(u.lastActiveAt) > fiveMinsAgo : false
-        }));
+            online: u.lastActiveAt ? new Date(u.lastActiveAt) > twoMinsAgo : false
+        })).sort((a, b) => (a.online === b.online ? 0 : a.online ? -1 : 1)); // Show online first
+
+
         setActiveTeam(formattedUsers);
 
     }, [ticketData, userData]);
@@ -218,14 +224,20 @@ export default function Dashboard() {
         <Layout title="Dashboard | Ticketing System">
             <div className="space-y-8">
 
-                {/* 1. Header */}
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-col gap-1"
+                    className="flex items-center justify-between"
                 >
-                    <h1 className="text-3xl font-bold tracking-tight">Operations Overview</h1>
-                    <p className="text-gray-400">Welcome back, {user?.username}.</p>
+                    <div className="flex flex-col gap-1">
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Operations Overview</h1>
+                        <p className="text-sm sm:text-base text-gray-400">Welcome back, {user?.username}.</p>
+                    </div>
+                    <img
+                        src="/logo.png"
+                        alt="Logo"
+                        className="h-12 w-auto object-contain opacity-80"
+                    />
                 </motion.div>
 
                 {/* 2. KPI Cards */}
@@ -269,6 +281,8 @@ export default function Dashboard() {
                                 </div>
                             </motion.div>
 
+
+
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -277,11 +291,11 @@ export default function Dashboard() {
                             >
                                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Completed</p>
-                                        <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.completed}</h3>
+                                        <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">In Progress</p>
+                                        <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.inProgress}</h3>
                                     </div>
-                                    <div className="rounded-xl p-2 sm:p-3 bg-green-500 bg-opacity-10 self-start">
-                                        <FiCheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
+                                    <div className="rounded-xl p-2 sm:p-3 bg-purple-500 bg-opacity-10 self-start">
+                                        <FiLoader className="h-5 w-5 sm:h-6 sm:w-6 text-purple-400 animate-spin-slow" />
                                     </div>
                                 </div>
                             </motion.div>
@@ -294,11 +308,11 @@ export default function Dashboard() {
                             >
                                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Resolution</p>
-                                        <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.avgResolutionTime}h</h3>
+                                        <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Completed</p>
+                                        <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.completed}</h3>
                                     </div>
-                                    <div className="rounded-xl p-2 sm:p-3 bg-purple-500 bg-opacity-10 self-start">
-                                        <FiActivity className="h-5 w-5 sm:h-6 sm:w-6 text-purple-400" />
+                                    <div className="rounded-xl p-2 sm:p-3 bg-green-500 bg-opacity-10 self-start">
+                                        <FiCheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
                                     </div>
                                 </div>
                             </motion.div>
@@ -306,8 +320,24 @@ export default function Dashboard() {
                     )}
                 </div>
 
-                {/* 2.5. SLA Breach Rate (New Row) */}
+                {/* 2.5. Performance Metrics (Row 2) */}
                 <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 p-4 sm:p-6 backdrop-blur-md transition-all hover:border-white/10 hover:bg-zinc-900/80 shadow-lg"
+                    >
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div>
+                                <p className="text-[10px] sm:text-sm font-medium text-gray-400 uppercase tracking-wider">Resolution</p>
+                                <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-none">{stats.avgResolutionTime}h</h3>
+                            </div>
+                            <div className="rounded-xl p-2 sm:p-3 bg-indigo-500 bg-opacity-10 self-start">
+                                <FiActivity className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-400" />
+                            </div>
+                        </div>
+                    </motion.div>
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}

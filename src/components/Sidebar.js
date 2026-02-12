@@ -12,6 +12,7 @@ import {
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from 'react-toastify';
+import Cookies from 'js-cookie';
 
 const NAV_ITEMS = [
     { name: "Dashboard", href: "/dashboard", icon: FiGrid },
@@ -44,6 +45,12 @@ export default function Sidebar() {
 
     const handleLogout = () => {
         localStorage.removeItem("ticketing_session");
+
+        // Aggressive Cookie Clearing
+        Cookies.remove('ticketing_token');
+        Cookies.remove('ticketing_token', { path: '/' });
+        Cookies.set('ticketing_token', '', { expires: -1, path: '/' }); // Force overwrite with expired
+
         toast.info("Logged out successfully");
         router.push("/");
     };

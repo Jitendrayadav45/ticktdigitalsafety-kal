@@ -214,8 +214,8 @@ export default function AllTickets() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                     >
-                        <h1 className="text-3xl font-bold tracking-tight">All Tickets</h1>
-                        <p className="text-gray-400">Manage and track all support requests</p>
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">All Tickets</h1>
+                        <p className="text-sm sm:text-base text-gray-400">Manage and track all support requests</p>
                     </motion.div>
 
                     <motion.button
@@ -404,7 +404,7 @@ export default function AllTickets() {
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
                                 onClick={() => setSelectedTicket(null)}
-                                className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+                                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
                             >
                                 {/* Modal Content */}
                                 <motion.div

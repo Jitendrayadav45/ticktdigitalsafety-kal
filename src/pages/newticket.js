@@ -120,8 +120,8 @@ export default function NewTicket() {
                 >
                     {/* Header */}
                     <div className="mb-8 text-center sm:text-left">
-                        <h1 className="text-3xl font-bold tracking-tight">Create New Ticket</h1>
-                        <p className="text-gray-400">Submit a new request to the support team</p>
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Create New Ticket</h1>
+                        <p className="text-sm sm:text-base text-gray-400">Submit a new request to the support team</p>
                     </div>
 
                     {/* Form Card */}

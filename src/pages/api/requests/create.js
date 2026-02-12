@@ -13,6 +13,7 @@ async function handler(req, res) {
     if (!user) {
         throw new Error('Unauthorized');
     }
+    console.log(`[API] Creating request for user: ${user.username} (Role: ${user.role})`);
 
     // 2. Validate Input
     const { subject, department, description } = req.body;

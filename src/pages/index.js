@@ -94,6 +94,7 @@ export default function LoginPage() {
 
         // 2. Cookie for Backend APIs (Mock Auth)
         // We stores just the username. The backend will look up the full user by username.
+        Cookies.remove('ticketing_token', { path: '/' }); // Ensure clean slate
         Cookies.set('ticketing_token', `mock_user:${user.username}`, { expires: 30, path: '/', sameSite: 'Lax' }); // 30 days
 
         toast.success(`Welcome back, ${user.username}!`);
