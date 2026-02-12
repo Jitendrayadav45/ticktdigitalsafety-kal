@@ -17,7 +17,10 @@ async function handler(req, res) {
 
     // 2. Admin Check
     if (user.role !== 'admin') {
-        return res.status(403).json({ success: false, message: 'Forbidden: Admins only' });
+        return res.status(403).json({
+            success: false,
+            message: `Forbidden: Admins only. You are: ${user.username} (${user.role})`
+        });
     }
 
     await dbConnect();
