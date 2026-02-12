@@ -1,8 +1,9 @@
 import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import { verifyAuth } from '@/lib/auth';
+import apiHandler from '@/lib/apiErrorHandler';
 
-export default async function handler(req, res) {
+async function handler(req, res) {
     if (req.method !== 'GET') {
         return res.status(405).json({ message: 'Method not allowed' });
     }
@@ -10,22 +11,18 @@ export default async function handler(req, res) {
     // Authenticate
     const user = verifyAuth(req);
     if (!user) {
-        return res.status(401).json({ message: 'Unauthorized' });
+        throw new Error('Unauthorized');
     }
 
     await dbConnect();
 
-    try {
-        // Fetch all users with relevant fields
-        const users = await User.find({}).select('username role lastActiveAt');
+    // Fetch all users with relevant fields
+    const users = await User.find({}).select('username role lastActiveAt');
 
-        return res.status(200).json({
-            success: true,
-            data: users,
-        });
-
-    } catch (error) {
-        console.error('Fetch Users Error:', error);
-        return res.status(500).json({ message: 'Server error fetching users' });
-    }
+    return res.status(200).json({
+        success: true,
+        data: users,
+    });
 }
+
+export default apiHandler(handler);

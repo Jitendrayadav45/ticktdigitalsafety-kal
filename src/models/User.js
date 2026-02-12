@@ -52,4 +52,8 @@ UserSchema.methods.matchPassword = async function (enteredPassword) {
 if (process.env.NODE_ENV === 'development' && mongoose.models.User) {
     delete mongoose.models.User;
 }
+
+// Index for active team sorting
+UserSchema.index({ lastActiveAt: -1 });
+
 export default mongoose.models.User || mongoose.model('User', UserSchema);

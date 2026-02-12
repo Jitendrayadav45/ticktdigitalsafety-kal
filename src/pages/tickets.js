@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from 'react-toastify';
+import { TicketCardSkeleton } from "@/components/Skeleton";
 import {
     FiPlus,
     FiSearch,
@@ -308,7 +309,11 @@ export default function AllTickets() {
                     transition={{ delay: 0.2 }}
                     className="space-y-4"
                 >
-                    {filteredTickets.length > 0 ? (
+                    {isLoading ? (
+                        <div className="grid gap-4">
+                            {[...Array(5)].map((_, i) => <TicketCardSkeleton key={i} />)}
+                        </div>
+                    ) : filteredTickets.length > 0 ? (
                         <div className="grid gap-4">
                             {filteredTickets.map((ticket, idx) => (
                                 <motion.div

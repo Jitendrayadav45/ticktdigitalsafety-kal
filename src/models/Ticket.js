@@ -49,4 +49,13 @@ const TicketSchema = new mongoose.Schema({
     timestamps: true,
 });
 
+// Indexes for performance
+TicketSchema.index({ status: 1 });
+TicketSchema.index({ priority: 1 });
+TicketSchema.index({ department: 1 });
+TicketSchema.index({ assignee: 1 });
+TicketSchema.index({ createdAt: -1 });
+TicketSchema.index({ slaDueAt: 1 });
+TicketSchema.index({ status: 1, createdAt: -1 }); // Compound index for filtered recent activity
+
 export default mongoose.models.Ticket || mongoose.model('Ticket', TicketSchema);
