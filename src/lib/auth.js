@@ -45,6 +45,15 @@ export const verifyAuth = async (req) => {
             }
 
             if (user) {
+                // FORCE SYNC ROLE: Ensure DB matches the hardcoded config
+                // This fixes the issue where existing Vercel users have 'user' role even if we changed code to 'admin'
+                const mockUser = MOCK_USERS.find(u => u.username === username);
+                if (mockUser && user.role !== mockUser.role) {
+                    console.log(`[Auth] Updating role for ${username}: ${user.role} -> ${mockUser.role}`);
+                    user.role = mockUser.role;
+                    await user.save();
+                }
+
                 return {
                     id: user._id.toString(),
                     username: user.username,
