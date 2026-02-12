@@ -18,7 +18,7 @@ async function handler(req, res) {
         return res.status(403).json({ success: false, message: 'Forbidden: Admins only' });
     }
 
-    const { requestId } = req.body;
+    const { requestId, assignee, priority, department } = req.body;
     if (!requestId) {
         return res.status(400).json({ message: 'Missing Request ID' });
     }
@@ -39,10 +39,10 @@ async function handler(req, res) {
     const ticketData = {
         subject: request.subject,
         description: request.description,
-        department: request.department,
+        department: department || request.department, // Use provided or fallback to request's
         status: 'new',
-        priority: 'Medium', // Default, admin can change later
-        assignee: user.id, // Auto-assign to approving admin as a starting point
+        priority: priority || 'Medium', // Use provided or fallback
+        assignee: assignee || user.id, // Use provided or fallback to admin
         createdBy: user.id,
         createdFromRequest: request._id,
     };

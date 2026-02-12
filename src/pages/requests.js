@@ -10,7 +10,21 @@ import {
     FiUser,
     FiAlertCircle,
     FiCheckCircle,
+    FiChevronDown,
 } from "react-icons/fi";
+
+const DEPARTMENTS = ["IT", "Operations", "Social Media", "HR"];
+const PRIORITIES = ["Low", "Medium", "High", "Critical"];
+// Exact users requested by the user
+const TARGET_USERS = [
+    'jit@digitalsafety.no',
+    'bha@digitalsafety.no',
+    'kal@digitalsafety.no',
+    'swapnil@digitalsafety.no',
+    'ole@digitalsafety.no',
+    'teddy@digitalsafety.no',
+    'terje@digitalsafety.no'
+];
 
 const getPriorityColor = (priority) => {
     switch (priority) {
@@ -27,8 +41,18 @@ export default function ApproveRequests() {
     const [user, setUser] = useState(null);
     const [isLoaded, setIsLoaded] = useState(false);
     const [requests, setRequests] = useState([]);
+    const [users, setUsers] = useState([]); // List of potential assignees
     const [isLoading, setIsLoading] = useState(true);
     const [processingId, setProcessingId] = useState(null);
+
+    // Modal State
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedRequest, setSelectedRequest] = useState(null);
+    const [formData, setFormData] = useState({
+        department: DEPARTMENTS[0],
+        assignee: '',
+        priority: PRIORITIES[1]
+    });
 
     // --- Auth Check ---
     useEffect(() => {
@@ -40,7 +64,7 @@ export default function ApproveRequests() {
                 } else {
                     const parsedUser = JSON.parse(storedSession).user;
                     if (parsedUser.role !== 'admin') {
-                        router.replace("/dashboard"); // Redirect non-admins
+                        router.replace("/dashboard");
                     } else {
                         setUser(parsedUser);
                         setIsLoaded(true);
@@ -53,39 +77,77 @@ export default function ApproveRequests() {
         checkSession();
     }, [router]);
 
-    // --- Fetch Requests ---
-    const fetchRequests = async () => {
+    // --- Fetch Data (Requests & Users) ---
+    const fetchData = async () => {
+        setIsLoading(true);
         try {
-            const res = await fetch('/api/requests/list');
-            if (res.ok) {
-                const data = await res.json();
+            const [reqRes, usersRes] = await Promise.all([
+                fetch('/api/requests/list'),
+                fetch('/api/users/list')
+            ]);
+
+            if (reqRes.ok) {
+                const data = await reqRes.json();
                 setRequests(data.data);
             }
+            if (usersRes.ok) {
+                const userData = await usersRes.json();
+                // Filter users to ONLY show the hardcoded ones requested, but keep their DB IDs
+                const filteredUsers = userData.data.filter(u =>
+                    TARGET_USERS.includes(u.username)
+                );
+                setUsers(filteredUsers);
+            }
         } catch (error) {
-            console.error("Failed to load requests", error);
+            console.error("Failed to load data", error);
+            toast.error("Failed to load requests");
         } finally {
             setIsLoading(false);
         }
     };
 
     useEffect(() => {
-        if (isLoaded) fetchRequests();
+        if (isLoaded) fetchData();
     }, [isLoaded]);
 
-    const handleApprove = async (requestId) => {
-        setProcessingId(requestId);
+    // --- Handlers ---
+
+    const openApprovalModal = (req) => {
+        setSelectedRequest(req);
+        setFormData({
+            department: req.department && DEPARTMENTS.includes(req.department) ? req.department : DEPARTMENTS[0],
+            assignee: user?.id || '',
+            priority: 'Medium'
+        });
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setSelectedRequest(null);
+    };
+
+    const confirmApprove = async () => {
+        if (!selectedRequest) return;
+        setProcessingId(selectedRequest._id);
 
         try {
             const res = await fetch('/api/requests/approve', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ requestId }),
+                body: JSON.stringify({
+                    requestId: selectedRequest._id,
+                    department: formData.department,
+                    assignee: formData.assignee,
+                    priority: formData.priority
+                }),
             });
             const data = await res.json();
 
             if (res.ok) {
-                toast.success('Request approved successfully!');
-                setRequests(requests.filter(r => r._id !== requestId));
+                toast.success('Request approved & Ticket created!');
+                setRequests(requests.filter(r => r._id !== selectedRequest._id));
+                closeModal();
             } else {
                 toast.error(data.message || 'Failed to approve');
             }
@@ -171,31 +233,131 @@ export default function ApproveRequests() {
 
                                         <div className="flex items-center gap-3 w-full sm:w-auto">
                                             <button
-                                                onClick={() => handleApprove(req._id)}
+                                                onClick={() => openApprovalModal(req)}
                                                 disabled={processingId === req._id}
                                                 className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-green-500/10 px-6 py-2.5 text-sm font-bold text-green-400 transition-all hover:bg-green-500/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-inner"
                                             >
-                                                {processingId === req._id ? (
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="h-3 w-3 animate-spin rounded-full border border-green-400 border-t-transparent" />
-                                                        <span>Approving</span>
-                                                    </div>
-                                                ) : (
-                                                    <>
-                                                        <FiCheck /> Approve Request
-                                                    </>
-                                                )}
+                                                <FiCheck /> Approve Request
                                             </button>
                                         </div>
                                     </div>
                                 </div>
-
-                                {/* Subtle side accent for unread feel */}
                                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-500/20" />
                             </motion.div>
                         ))
                     )}
                 </div>
+
+                {/* Approval Modal */}
+                <AnimatePresence>
+                    {isModalOpen && selectedRequest && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                onClick={closeModal}
+                                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                            />
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                                className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl"
+                            >
+                                <div className="p-6">
+                                    <div className="flex items-start justify-between">
+                                        <div>
+                                            <h2 className="text-xl font-bold text-white">Approve Ticket</h2>
+                                            <p className="mt-1 text-sm text-gray-400">Configure ticket details before activating.</p>
+                                        </div>
+                                        <button onClick={closeModal} className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white">
+                                            <FiX />
+                                        </button>
+                                    </div>
+
+                                    <div className="mt-6 space-y-4">
+                                        {/* Read-Only Info */}
+                                        <div className="rounded-xl bg-white/5 p-4">
+                                            <h3 className="text-sm font-medium text-white">{selectedRequest.subject}</h3>
+                                            <p className="mt-1 text-sm text-gray-400 line-clamp-2">{selectedRequest.description}</p>
+                                        </div>
+
+                                        {/* Department Selection */}
+                                        <div className="space-y-1.5">
+                                            <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Department</label>
+                                            <div className="relative">
+                                                <select
+                                                    value={formData.department}
+                                                    onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                                    className="w-full appearance-none rounded-xl border border-white/10 bg-zinc-800 px-4 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                                >
+                                                    {DEPARTMENTS.map(dept => (
+                                                        <option key={dept} value={dept}>{dept}</option>
+                                                    ))}
+                                                </select>
+                                                <FiChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                            </div>
+                                        </div>
+
+                                        {/* Assignee Selection */}
+                                        <div className="space-y-1.5">
+                                            <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Assign To</label>
+                                            <div className="relative">
+                                                <select
+                                                    value={formData.assignee}
+                                                    onChange={(e) => setFormData({ ...formData, assignee: e.target.value })}
+                                                    className="w-full appearance-none rounded-xl border border-white/10 bg-zinc-800 px-4 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                                >
+                                                    <option value="">-- Assign to Me --</option>
+                                                    {users.map(u => (
+                                                        <option key={u._id} value={u._id}>
+                                                            {u.username} ({u.role})
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <FiChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                            </div>
+                                        </div>
+
+                                        {/* Priority Selection */}
+                                        <div className="space-y-1.5">
+                                            <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Priority</label>
+                                            <div className="relative">
+                                                <select
+                                                    value={formData.priority}
+                                                    onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                                                    className="w-full appearance-none rounded-xl border border-white/10 bg-zinc-800 px-4 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                                >
+                                                    {PRIORITIES.map(p => (
+                                                        <option key={p} value={p}>{p}</option>
+                                                    ))}
+                                                </select>
+                                                <FiChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-8 flex gap-3">
+                                        <button
+                                            onClick={closeModal}
+                                            className="flex-1 rounded-xl border border-white/10 bg-transparent py-2.5 text-sm font-semibold text-white hover:bg-white/5 transition-colors"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            onClick={confirmApprove}
+                                            disabled={processingId === selectedRequest._id}
+                                            className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors disabled:opacity-50"
+                                        >
+                                            {processingId === selectedRequest._id ? 'Creating...' : 'Confirm & Create'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
+                    )}
+                </AnimatePresence>
             </div>
         </Layout>
     );
