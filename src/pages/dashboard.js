@@ -177,14 +177,23 @@ export default function Dashboard() {
 
     // --- Auth Check ---
     useEffect(() => {
-        const checkSession = () => {
+        const checkSession = async () => {
             try {
                 const storedSession = localStorage.getItem("ticketing_session");
                 if (!storedSession) {
                     router.replace("/");
                 } else {
-                    setUser(JSON.parse(storedSession).user);
+                    const sessionUser = JSON.parse(storedSession).user;
+                    setUser(sessionUser);
                     setIsLoaded(true);
+
+                    // --- Heartbeat: Mark user as active ---
+                    try {
+                        await fetch('/api/users/ping', { method: 'POST' });
+                    } catch (err) {
+                        // Silent fail for heartbeat
+                        console.error("Heartbeat failed", err);
+                    }
                 }
             } catch (e) {
                 router.replace("/");

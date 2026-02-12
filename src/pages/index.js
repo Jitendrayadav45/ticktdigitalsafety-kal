@@ -4,6 +4,7 @@ import Head from "next/head";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiUser, FiLock, FiArrowRight, FiAlertCircle } from "react-icons/fi";
 import { toast } from 'react-toastify';
+import Cookies from 'js-cookie';
 
 // --- API Login Logic ---
 
@@ -50,41 +51,62 @@ export default function LoginPage() {
     if (error) setError(""); // Clear error on typing
   };
 
+  // --- Hardcoded Users (Frontend Auth) ---
+  const users = [
+    { username: 'jit@digitalsafety.no', password: 'jit@123', role: 'user' },
+    { username: 'bha@digitalsafety.no', password: 'bha@123', role: 'user' },
+    { username: 'kal@digitalsafety.no', password: 'kal@123', role: 'admin' },
+    { username: 'swapnil@digitalsafety.no', password: 'swapnil@123', role: 'admin' },
+    { username: 'ole@digitalsafety.no', password: 'ole@123', role: 'user' },
+    { username: 'teddy@digitalsafety.no', password: 'teddy@123', role: 'user' },
+    { username: 'terje@digitalsafety.no', password: 'terje@123', role: 'user' },
+  ];
+
   // --- Login Handler ---
   const handleLogin = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 500));
+
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      // Direct Frontend Validation
+      const user = users.find(
+        (u) => u.username === formData.username && u.password === formData.password
+      );
 
-      const data = await res.json();
-
-      if (res.ok) {
+      if (user) {
         // Login Success
         const sessionData = {
-          user: data.user,
+          user: {
+            username: user.username,
+            role: user.role,
+            // id is not available here, but we set cookie for backend to look it up
+          },
           loginTime: new Date().getTime(),
         };
 
+        // 1. Local Storage for UI
         localStorage.setItem("ticketing_session", JSON.stringify(sessionData));
-        toast.success(`Welcome back, ${data.user.username}!`);
+
+        // 2. Cookie for Backend APIs (Mock Auth)
+        // We stores just the username. The backend will look up the full user by username.
+        Cookies.set('ticketing_token', `mock_user:${user.username}`, { expires: 30 }); // 30 days
+
+        toast.success(`Welcome back, ${user.username}!`);
         router.push("/dashboard");
       } else {
         // Login Failed
-        const errorMsg = data.error ? `${data.message}: ${data.error}` : (data.message || "Invalid credentials");
-        setError(errorMsg);
-        toast.error(errorMsg);
+        setError("Invalid credentials");
+        toast.error("Invalid credentials");
         setIsLoading(false);
       }
     } catch (err) {
-      setError("Network or Server Error");
-      toast.error("Network or Server Error");
+      console.error(err);
+      setError("An unexpected error occurred");
+      toast.error("An unexpected error occurred");
       setIsLoading(false);
     }
   };

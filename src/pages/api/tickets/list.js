@@ -10,7 +10,7 @@ async function handler(req, res) {
     }
 
     // 1. Authenticate
-    const user = verifyAuth(req);
+    const user = await verifyAuth(req);
     if (!user) {
         throw new Error('Unauthorized');
     }
