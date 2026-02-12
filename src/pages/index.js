@@ -53,6 +53,7 @@ export default function LoginPage() {
 
   // --- Hardcoded Users (Frontend Auth) ---
   const users = [
+    { username: 'jit@admin', role: 'admin' },
     { username: 'jit@digitalsafety.no', role: 'user' },
     { username: 'bha@digitalsafety.no', role: 'user' },
     { username: 'kal@digitalsafety.no', role: 'admin' },

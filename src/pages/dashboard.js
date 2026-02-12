@@ -144,7 +144,7 @@ export default function Dashboard() {
                 const end = new Date(t.resolvedAt);
                 return acc + (end - start);
             }, 0);
-            avgResolutionTime = Math.round(totalTimeMs / (1000 * 60 * 60)); // Hours
+            avgResolutionTime = Math.round(totalTimeMs / (resolvedTickets.length * 1000 * 60 * 60)); // Hours
         }
 
         setStats({
@@ -443,9 +443,7 @@ export default function Dashboard() {
                 >
                     <div className="flex items-center justify-between border-b border-white/5 p-5 sm:p-6">
                         <h3 className="text-base sm:text-lg font-semibold text-white">Recent Activity</h3>
-                        <button className="text-[10px] font-bold uppercase tracking-wider text-blue-400 hover:text-blue-300 transition-colors">
-                            View All
-                        </button>
+
                     </div>
 
                     {isLoading ? (
