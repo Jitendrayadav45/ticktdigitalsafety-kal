@@ -14,7 +14,6 @@ import {
     FiUsers,
     FiActivity,
     FiArrowUp,
-    FiArrowDown,
     FiX,
     FiHash,
     FiCalendar,
@@ -56,102 +55,6 @@ const getPriorityColor = (priority) => {
     }
 };
 
-// --- MOCKED DATA ---
-const KPI_DATA = [
-    {
-        label: "Total Tickets",
-        value: "142",
-        icon: FiFileText,
-        color: "bg-blue-500",
-        trend: "+12%",
-        trendUp: true,
-    },
-    {
-        label: "Pending",
-        value: "28",
-        icon: FiClock,
-        color: "bg-yellow-500",
-        trend: "-5%",
-        trendUp: false,
-    },
-    {
-        label: "Completed",
-        value: "105",
-        icon: FiCheckCircle,
-        color: "bg-green-500",
-        trend: "+18%",
-        trendUp: true,
-    },
-    {
-        label: "SLA Breaches",
-        value: "3",
-        icon: FiAlertTriangle,
-        color: "bg-red-500",
-        trend: "+1",
-        trendUp: false,
-    },
-];
-
-const CHART_DATA = [
-    { name: "IT", tickets: 65 },
-    { name: "Ops", tickets: 45 },
-    { name: "Social", tickets: 20 },
-    { name: "HR", tickets: 12 },
-];
-
-const RECENT_ACTIVITY = [
-    {
-        id: "T-1024",
-        title: "Server Down in US-East",
-        dept: "IT",
-        status: "In Progress",
-        time: "2 mins ago",
-        statusColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    },
-    {
-        id: "T-1023",
-        title: "New Employee Onboarding",
-        dept: "HR",
-        status: "New",
-        time: "15 mins ago",
-        statusColor: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    },
-    {
-        id: "T-1022",
-        title: "Q4 Marketing Assets",
-        dept: "Social",
-        status: "Review",
-        time: "1 hour ago",
-        statusColor: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    },
-    {
-        id: "T-1021",
-        title: "Payroll Discrepancy",
-        dept: "Ops",
-        status: "Done",
-        time: "3 hours ago",
-        statusColor: "bg-green-500/10 text-green-400 border-green-500/20",
-    },
-    {
-        id: "T-1020",
-        title: "Wifi Connectivity Issues",
-        dept: "IT",
-        status: "Done",
-        time: "5 hours ago",
-        statusColor: "bg-green-500/10 text-green-400 border-green-500/20",
-    },
-];
-
-const TEAM_MEMBERS = [
-    { name: "Admin One", role: "Creator", online: true },
-    { name: "Admin Two", role: "Creator", online: false },
-    { name: "User One", role: "Requester", online: true },
-    { name: "User Two", role: "Requester", online: true },
-    { name: "User Three", role: "Requester", online: false },
-    { name: "User Four", role: "Requester", online: true },
-    { name: "User Five", role: "Requester", online: false },
-    { name: "User Six", role: "Requester", online: false },
-];
 
 export default function Dashboard() {
     const router = useRouter();

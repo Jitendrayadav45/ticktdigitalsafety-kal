@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiUser, FiLock, FiArrowRight, FiAlertCircle } from "react-icons/fi";
+import { FiUser, FiArrowRight, FiAlertCircle } from "react-icons/fi";
 import { toast } from 'react-toastify';
 import Cookies from 'js-cookie';
 
@@ -11,7 +11,7 @@ import Cookies from 'js-cookie';
 export default function LoginPage() {
   const router = useRouter();
 
-  const [formData, setFormData] = useState({ username: "", password: "" });
+  const [formData, setFormData] = useState({ username: "" });
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
@@ -53,13 +53,13 @@ export default function LoginPage() {
 
   // --- Hardcoded Users (Frontend Auth) ---
   const users = [
-    { username: 'jit@digitalsafety.no', password: 'jit@123', role: 'user' },
-    { username: 'bha@digitalsafety.no', password: 'bha@123', role: 'user' },
-    { username: 'kal@digitalsafety.no', password: 'kal@123', role: 'admin' },
-    { username: 'swapnil@digitalsafety.no', password: 'swapnil@123', role: 'admin' },
-    { username: 'ole@digitalsafety.no', password: 'ole@123', role: 'user' },
-    { username: 'teddy@digitalsafety.no', password: 'teddy@123', role: 'user' },
-    { username: 'terje@digitalsafety.no', password: 'terje@123', role: 'user' },
+    { username: 'jit@digitalsafety.no', role: 'user' },
+    { username: 'bha@digitalsafety.no', role: 'user' },
+    { username: 'kal@digitalsafety.no', role: 'admin' },
+    { username: 'swapnil@digitalsafety.no', role: 'admin' },
+    { username: 'ole@digitalsafety.no', role: 'user' },
+    { username: 'teddy@digitalsafety.no', role: 'user' },
+    { username: 'terje@digitalsafety.no', role: 'user' },
   ];
 
   // --- Login Handler ---
@@ -72,9 +72,9 @@ export default function LoginPage() {
     await new Promise(resolve => setTimeout(resolve, 500));
 
     try {
-      // Direct Frontend Validation
+      // Direct Frontend Validation - Username Only
       const user = users.find(
-        (u) => u.username === formData.username && u.password === formData.password
+        (u) => u.username.toLowerCase() === formData.username.toLowerCase()
       );
 
       if (user) {
@@ -163,30 +163,6 @@ export default function LoginPage() {
                   className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-10 py-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-white/10 dark:bg-zinc-800/50 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-blue-500 dark:focus:bg-zinc-800 dark:focus:ring-blue-500/20"
                   placeholder="Enter your username"
                   autoComplete="username"
-                />
-              </div>
-            </div>
-
-            {/* Password Input */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="password"
-                className="block text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
-              >
-                Password
-              </label>
-              <div className="relative group">
-                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-blue-500" />
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-10 py-3 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-white/10 dark:bg-zinc-800/50 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-blue-500 dark:focus:bg-zinc-800 dark:focus:ring-blue-500/20"
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
                 />
               </div>
             </div>
