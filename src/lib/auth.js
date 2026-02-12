@@ -5,6 +5,16 @@ import User from '@/models/User';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-dev-only';
 
+const MOCK_USERS = [
+    { username: 'jit@digitalsafety.no', role: 'user' },
+    { username: 'bha@digitalsafety.no', role: 'user' },
+    { username: 'kal@digitalsafety.no', role: 'admin' },
+    { username: 'swapnil@digitalsafety.no', role: 'admin' },
+    { username: 'ole@digitalsafety.no', role: 'user' },
+    { username: 'teddy@digitalsafety.no', role: 'user' },
+    { username: 'terje@digitalsafety.no', role: 'user' },
+];
+
 export const verifyAuth = async (req) => {
     try {
         const cookies = parse(req.headers.cookie || '');
@@ -16,7 +26,24 @@ export const verifyAuth = async (req) => {
         if (token.startsWith('mock_user:')) {
             const username = token.split('mock_user:')[1];
             await dbConnect();
-            const user = await User.findOne({ username }).select('username role _id');
+
+            // 1. Try to find existing user
+            let user = await User.findOne({ username }).select('username role _id');
+
+            // 2. Auto-Provisioning: If user missing in Prod DB but is a valid Mock User, create them on the fly
+            if (!user) {
+                const mockUser = MOCK_USERS.find(u => u.username === username);
+                if (mockUser) {
+                    console.log(`[Auto-Provisioning] Creating missing user: ${username}`);
+                    // Create with a default password or empty, since we don't check it in backend anymore
+                    user = await User.create({
+                        username,
+                        role: mockUser.role,
+                        password: 'auto-generated-placeholder'
+                    });
+                }
+            }
+
             if (user) {
                 return {
                     id: user._id.toString(),

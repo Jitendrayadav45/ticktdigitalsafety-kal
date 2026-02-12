@@ -48,6 +48,7 @@ async function handler(req, res) {
             assignee: null,
             createdBy: req.requestedBy,
             createdAt: req.createdAt,
+            description: req.description,
             isRequest: true
         }));
 

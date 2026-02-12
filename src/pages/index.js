@@ -53,8 +53,8 @@ export default function LoginPage() {
 
   // --- Hardcoded Users (Frontend Auth) ---
   const users = [
-    { username: 'jit@digitalsafety.no', role: 'user' },
-    { username: 'bha@digitalsafety.no', role: 'user' },
+    { username: 'jit@digitalsafety.no', role: 'admin' },
+    { username: 'bha@digitalsafety.no', role: 'admin' },
     { username: 'kal@digitalsafety.no', role: 'admin' },
     { username: 'swapnil@digitalsafety.no', role: 'admin' },
     { username: 'ole@digitalsafety.no', role: 'user' },
@@ -93,7 +93,7 @@ export default function LoginPage() {
 
         // 2. Cookie for Backend APIs (Mock Auth)
         // We stores just the username. The backend will look up the full user by username.
-        Cookies.set('ticketing_token', `mock_user:${user.username}`, { expires: 30 }); // 30 days
+        Cookies.set('ticketing_token', `mock_user:${user.username}`, { expires: 30, path: '/', sameSite: 'Lax' }); // 30 days
 
         toast.success(`Welcome back, ${user.username}!`);
         router.push("/dashboard");
