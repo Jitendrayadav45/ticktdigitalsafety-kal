@@ -8,7 +8,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-dev-only';
 const MOCK_USERS = [
     { username: 'jit@admin', role: 'admin' },
     { username: 'jit@digitalsafety.no', role: 'user' },
-    { username: 'bha@digitalsafety.no', role: 'user' },
+    { username: 'bee@digitalsafety.no', role: 'user' },
     { username: 'kal@digitalsafety.no', role: 'admin' },
     { username: 'swapnil@digitalsafety.no', role: 'admin' },
     { username: 'ole@digitalsafety.no', role: 'user' },

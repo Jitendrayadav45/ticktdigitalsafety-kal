@@ -26,7 +26,6 @@ export default function Sidebar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [userRole, setUserRole] = useState(null);
 
-    // Close mobile menu on route change
     useEffect(() => {
         setIsMobileMenuOpen(false);
     }, [router.asPath]);
@@ -45,12 +44,9 @@ export default function Sidebar() {
 
     const handleLogout = () => {
         localStorage.removeItem("ticketing_session");
-
-        // Aggressive Cookie Clearing
         Cookies.remove('ticketing_token');
         Cookies.remove('ticketing_token', { path: '/' });
-        Cookies.set('ticketing_token', '', { expires: -1, path: '/' }); // Force overwrite with expired
-
+        Cookies.set('ticketing_token', '', { expires: -1, path: '/' });
         toast.info("Logged out successfully");
         router.push("/");
     };
@@ -58,99 +54,117 @@ export default function Sidebar() {
     const NavLink = ({ item }) => {
         const isActive = router.pathname === item.href;
         const Icon = item.icon;
-
         return (
             <Link
                 href={item.href}
-                className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${isActive
-                    ? "bg-white/10 text-white shadow-lg backdrop-blur-sm"
-                    : "text-gray-400 hover:bg-white/5 hover:text-white"
+                className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
+                        ? "bg-blue-500/15 border border-blue-500/20 text-white shadow-sm"
+                        : "text-gray-400 hover:bg-white/5 hover:text-white border border-transparent"
                     }`}
             >
                 <Icon
-                    className={`h-5 w-5 transition-colors ${isActive ? "text-blue-400" : "text-gray-500 group-hover:text-gray-300"
+                    className={`h-4.5 w-4.5 shrink-0 transition-colors ${isActive ? "text-blue-400" : "text-gray-500 group-hover:text-gray-300"
                         }`}
                 />
                 {item.name}
+                {isActive && (
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-400" />
+                )}
             </Link>
         );
     };
 
+    const SidebarContent = () => (
+        <div className="flex h-full flex-col justify-between p-5">
+            {/* Logo */}
+            <div>
+                <div className="flex items-center justify-between mb-8 px-1">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-xl bg-blue-500/20 flex items-center justify-center shrink-0">
+                            <div className="h-3.5 w-3.5 rounded-full bg-blue-400" />
+                        </div>
+                        <span className="text-base font-bold tracking-tight text-white">
+                            TicketMaster
+                        </span>
+                    </div>
+                    {/* Close button – only shows inside mobile drawer */}
+                    <button
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="md:hidden rounded-lg p-1.5 text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                    >
+                        <FiX size={18} />
+                    </button>
+                </div>
+
+                {/* Nav label */}
+                <p className="mb-2 px-3.5 text-[10px] font-bold uppercase tracking-widest text-gray-600">
+                    Menu
+                </p>
+
+                {/* Navigation */}
+                <nav className="space-y-1">
+                    {NAV_ITEMS
+                        .filter(item => !item.roles || (userRole && item.roles.includes(userRole)))
+                        .map((item) => (
+                            <NavLink key={item.href} item={item} />
+                        ))}
+                </nav>
+            </div>
+
+            {/* Logout */}
+            <div className="border-t border-white/5 pt-4">
+                <button
+                    onClick={handleLogout}
+                    className="group flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-sm font-medium text-gray-400 transition-all hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/10"
+                >
+                    <FiLogOut className="h-4.5 w-4.5 transition-colors group-hover:text-red-400" />
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    );
+
     return (
         <>
-            {/* Mobile Menu Button */}
+            {/* ── Mobile Hamburger ── */}
             <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="fixed left-4 top-4 z-50 rounded-lg bg-zinc-900/80 p-2 text-white backdrop-blur-md md:hidden"
+                onClick={() => setIsMobileMenuOpen(true)}
+                aria-label="Open menu"
+                className="fixed left-4 top-4 z-50 flex items-center justify-center rounded-xl border border-white/10 bg-zinc-900/80 p-2.5 text-white backdrop-blur-md shadow-lg md:hidden"
             >
-                {isMobileMenuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+                <FiMenu size={20} />
             </button>
 
-            {/* Sidebar Container */}
+            {/* ── Desktop Sidebar (always visible ≥ md) ── */}
+            <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-white/5 bg-zinc-950/80 backdrop-blur-xl">
+                <SidebarContent />
+            </aside>
+
+            {/* ── Mobile Drawer ── */}
             <AnimatePresence>
-                {(isMobileMenuOpen || (typeof window !== "undefined" && window.innerWidth >= 768)) && (
-                    <motion.aside
-                        initial={{ x: -300, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        exit={{ x: -300, opacity: 0 }}
-                        transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-white/10 bg-black/50 backdrop-blur-xl md:translate-x-0 ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-                            }`}
-                    >
-                        <div className="flex h-full flex-col justify-between p-6">
-                            {/* Logo / Header */}
-                            <div>
-                                <div className="flex items-center justify-between mb-6 px-1">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-8 w-8 rounded-lg bg-blue-500/20 p-2 shrink-0">
-                                            <div className="h-full w-full rounded-full bg-blue-500" />
-                                        </div>
-                                        <span className="text-lg font-bold tracking-tight text-white">
-                                            TicketMaster
-                                        </span>
-                                    </div>
-                                    {/* Mobile Close Button inside drawer */}
-                                    <button
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        className="md:hidden p-2 text-gray-400 hover:text-white"
-                                    >
-                                        <FiX size={20} />
-                                    </button>
-                                </div>
-
-                                {/* Navigation */}
-                                <nav className="space-y-1">
-                                    {NAV_ITEMS.filter(item => !item.roles || (userRole && item.roles.includes(userRole))).map((item) => (
-                                        <NavLink key={item.href} item={item} />
-                                    ))}
-                                </nav>
-                            </div>
-
-                            {/* User Profile / Logout */}
-                            <div className="border-t border-white/10 pt-6">
-                                <button
-                                    onClick={handleLogout}
-                                    className="group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400 transition-all hover:bg-red-500/10 hover:text-red-400"
-                                >
-                                    <FiLogOut className="h-5 w-5 transition-colors group-hover:text-red-400" />
-                                    Sign Out
-                                </button>
-                            </div>
-                        </div>
-                    </motion.aside>
+                {isMobileMenuOpen && (
+                    <>
+                        {/* Overlay */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden"
+                        />
+                        {/* Drawer */}
+                        <motion.aside
+                            initial={{ x: -280 }}
+                            animate={{ x: 0 }}
+                            exit={{ x: -280 }}
+                            transition={{ type: "spring", damping: 28, stiffness: 260 }}
+                            className="fixed inset-y-0 left-0 z-50 w-72 border-r border-white/10 bg-zinc-950 shadow-2xl md:hidden"
+                        >
+                            <SidebarContent />
+                        </motion.aside>
+                    </>
                 )}
             </AnimatePresence>
-
-            {/* Overlay for mobile */}
-            {isMobileMenuOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm md:hidden"
-                />
-            )}
         </>
     );
 }
