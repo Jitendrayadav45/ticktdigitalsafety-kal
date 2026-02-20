@@ -661,33 +661,56 @@ export default function Dashboard() {
                                     {/* Modal Footer */}
                                     <div className="border-t border-white/5 bg-black/40 p-4 sm:px-8 shrink-0">
                                         <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                                            <div className="flex gap-2">
-                                                {!selectedTicket.isRequest && selectedTicket.status !== 'done' && (
-                                                    <button
-                                                        onClick={() => handleUpdateStatus(selectedTicket._id, 'Done')}
-                                                        disabled={updatingParams.id === selectedTicket._id}
-                                                        className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-green-500/10 px-4 py-2.5 text-sm font-medium text-green-400 hover:bg-green-500/20 transition-colors disabled:opacity-50"
-                                                    >
-                                                        <FiCheckCircle /> Mark as Done
-                                                    </button>
-                                                )}
-                                                {!selectedTicket.isRequest && selectedTicket.status !== 'in_progress' && selectedTicket.status !== 'done' && (
-                                                    <button
-                                                        onClick={() => handleUpdateStatus(selectedTicket._id, 'In Progress')}
-                                                        disabled={updatingParams.id === selectedTicket._id}
-                                                        className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-blue-500/10 px-4 py-2.5 text-sm font-medium text-blue-400 hover:bg-blue-500/20 transition-colors disabled:opacity-50"
-                                                    >
-                                                        Start Working
-                                                    </button>
-                                                )}
-                                                {selectedTicket.isRequest && (
-                                                    <button
-                                                        onClick={() => router.push('/requests')}
-                                                        className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-orange-500/10 px-4 py-2.5 text-sm font-medium text-orange-400 hover:bg-orange-500/20 transition-colors"
-                                                    >
-                                                        Go to Approval
-                                                    </button>
-                                                )}
+                                            <div className="flex gap-2 flex-wrap items-center">
+                                                {/* Access control: only admin OR assigned user can act */}
+                                                {(() => {
+                                                    const isAdmin = user?.role === 'admin';
+                                                    const assigneeUsername = selectedTicket.assignee?.username || selectedTicket.assignee;
+                                                    const isAssignee = assigneeUsername && user?.username === assigneeUsername;
+                                                    const canAct = isAdmin || isAssignee;
+
+                                                    if (selectedTicket.isRequest) {
+                                                        return (
+                                                            <button
+                                                                onClick={() => router.push('/requests')}
+                                                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-orange-500/10 px-4 py-2.5 text-sm font-medium text-orange-400 hover:bg-orange-500/20 transition-colors"
+                                                            >
+                                                                Go to Approval
+                                                            </button>
+                                                        );
+                                                    }
+
+                                                    if (!canAct) {
+                                                        return (
+                                                            <span className="flex items-center gap-2 text-xs text-gray-500 border border-white/5 rounded-xl px-4 py-2.5 bg-white/[0.02]">
+                                                                🔒 Only the assigned agent or admin can update this ticket
+                                                            </span>
+                                                        );
+                                                    }
+
+                                                    return (
+                                                        <>
+                                                            {selectedTicket.status !== 'done' && (
+                                                                <button
+                                                                    onClick={() => handleUpdateStatus(selectedTicket._id, 'Done')}
+                                                                    disabled={updatingParams.id === selectedTicket._id}
+                                                                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-green-500/10 px-4 py-2.5 text-sm font-medium text-green-400 hover:bg-green-500/20 transition-colors disabled:opacity-50"
+                                                                >
+                                                                    <FiCheckCircle /> Mark as Done
+                                                                </button>
+                                                            )}
+                                                            {selectedTicket.status !== 'in_progress' && selectedTicket.status !== 'done' && (
+                                                                <button
+                                                                    onClick={() => handleUpdateStatus(selectedTicket._id, 'In Progress')}
+                                                                    disabled={updatingParams.id === selectedTicket._id}
+                                                                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-blue-500/10 px-4 py-2.5 text-sm font-medium text-blue-400 hover:bg-blue-500/20 transition-colors disabled:opacity-50"
+                                                                >
+                                                                    Start Working
+                                                                </button>
+                                                            )}
+                                                        </>
+                                                    );
+                                                })()}
                                             </div>
 
                                             <button

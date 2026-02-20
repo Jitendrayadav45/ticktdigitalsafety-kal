@@ -22,9 +22,20 @@ async function handler(req, res) {
 
     await dbConnect();
 
-    const ticket = await Ticket.findById(ticketId);
+    const ticket = await Ticket.findById(ticketId).populate('assignee', 'username role');
     if (!ticket) {
         return res.status(404).json({ message: 'Ticket not found' });
+    }
+
+    // --- Authorization: Only admin OR assigned user can change status ---
+    if (status) {
+        const isAdmin = user.role === 'admin';
+        const assigneeUsername = ticket.assignee?.username;
+        const isAssignee = assigneeUsername && user.username === assigneeUsername;
+
+        if (!isAdmin && !isAssignee) {
+            return res.status(403).json({ message: 'Forbidden: Only the assigned agent or an admin can update this ticket.' });
+        }
     }
 
     // Logic to update fields
