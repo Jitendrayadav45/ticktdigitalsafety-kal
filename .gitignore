@@ -43,3 +43,7 @@ next-env.d.ts
 // env file 
 .env
 
+
+
+// package-lock.json
+package-lock.json
